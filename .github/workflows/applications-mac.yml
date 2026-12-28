@@ -1,0 +1,31 @@
+name: Créer les applications Mac
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  mac:
+    name: Mac Intel et Mac Apple
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: ".node-version"
+          cache: "npm"
+      - run: npm ci
+      - run: npm run test:run
+      - run: npm run electron:make -- --platform=darwin --arch=x64
+      - run: npm run electron:make -- --platform=darwin --arch=arm64
+      - name: Publier les installateurs
+        run: |
+          mkdir fichiers
+          cp out/make/*-x64.dmg "fichiers/Brodeline-${GITHUB_REF_NAME#v}-Mac-Intel.dmg"
+          cp out/make/*-arm64.dmg "fichiers/Brodeline-${GITHUB_REF_NAME#v}-Mac-Apple.dmg"
+          gh release create "$GITHUB_REF_NAME" fichiers/*.dmg --title "Brodeline ${GITHUB_REF_NAME#v}" --notes-file docs/notes-version.md
+        env:
+          GH_TOKEN: ${{ github.token }}

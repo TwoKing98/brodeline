@@ -1,0 +1,9 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <title>Brodeline</title>
+  <rect x="64" y="64" width="896" height="896" rx="200" fill="#9d174d"/>
+  <rect x="112" y="112" width="800" height="800" rx="156" fill="none" stroke="#fbcfe8" stroke-width="12" stroke-dasharray="44 28" stroke-linecap="round" opacity=".65"/>
+  <rect x="462" y="168" width="100" height="78" rx="22" fill="#e9b872"/>
+  <circle cx="512" cy="548" r="306" fill="#faf5ec" stroke="#e9b872" stroke-width="44"/>
+  <path d="M512 726 C392 632 356 566 356 502 C356 440 402 402 450 402 C480 402 502 420 512 444 C522 420 544 402 574 402 C622 402 668 440 668 502 C668 566 632 632 512 726 Z" fill="none" stroke="#be185d" stroke-width="34" stroke-dasharray="58 30" stroke-linecap="round"/>
+  <path d="M822 246 L590 610 L640 642 Z" fill="#334155" stroke="#334155" stroke-width="10" stroke-linejoin="round" transform="translate(-14 -30)"/>
+</svg>

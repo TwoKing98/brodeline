@@ -1,0 +1,11 @@
+Brodeline
+Version modifiée de Respira (https://github.com/jhbruhn/respira), créé par jhbruhn.
+Respira v0.12.1 est distribué sous licence Apache 2.0, voir LICENSE.md.
+
+Modifications apportées en décembre 2026 :
+- interface traduite en français ;
+- nouveau nom, nouvelle icône, nouvelles couleurs et nouvelle disposition ;
+- applications Mac pour processeurs Intel et Apple, et version web ;
+- mise à jour automatique de Respira retirée.
+
+Brodeline n'est ni édité ni approuvé par l'auteur de Respira, ni par Brother.

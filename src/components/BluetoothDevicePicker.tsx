@@ -1,0 +1,119 @@
+// Modifié pour Brodeline (décembre 2026), voir NOTICE.
+import { useState, useCallback, useEffect } from "react";
+import { useBluetoothDeviceListener } from "@/hooks";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+
+export function BluetoothDevicePicker() {
+  const [isOpen, setIsOpen] = useState(false);
+
+  // Use Bluetooth device listener hook
+  const { devices, isScanning } = useBluetoothDeviceListener((deviceList) => {
+    console.log("[BluetoothPicker] Received device list:", deviceList);
+    // Open the picker when devices are received
+    // Use functional setState to avoid stale closure
+    setIsOpen((prevIsOpen) => {
+      if (!prevIsOpen && deviceList.length >= 0) {
+        return true;
+      }
+      return prevIsOpen;
+    });
+  });
+
+  // Close modal and reset when scan completes with no selection
+  useEffect(() => {
+    if (isOpen && !isScanning && devices.length === 0) {
+      const timer = setTimeout(() => {
+        setIsOpen(false);
+      }, 2000);
+      return () => clearTimeout(timer);
+    }
+  }, [isOpen, isScanning, devices]);
+
+  const handleSelectDevice = useCallback((deviceId: string) => {
+    console.log("[BluetoothPicker] User selected device:", deviceId);
+    window.electronAPI?.selectBluetoothDevice(deviceId);
+    setIsOpen(false);
+  }, []);
+
+  const handleCancel = useCallback(() => {
+    console.log("[BluetoothPicker] User cancelled device selection");
+    window.electronAPI?.selectBluetoothDevice("");
+    setIsOpen(false);
+  }, []);
+
+  return (
+    <Dialog open={isOpen} onOpenChange={(open) => !open && handleCancel()}>
+      <DialogContent
+        className="border-t-4 border-primary-600 dark:border-primary-500"
+        showCloseButton={false}
+      >
+        <DialogHeader>
+          <DialogTitle>Choisir l’appareil Bluetooth</DialogTitle>
+          <DialogDescription>
+            {isScanning && devices.length === 0 ? (
+              <div className="flex items-center gap-3 py-2">
+                <svg
+                  className="animate-spin h-5 w-5 text-primary-600 dark:text-primary-400"
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                >
+                  <circle
+                    className="opacity-25"
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    strokeWidth="4"
+                  />
+                  <path
+                    className="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                  />
+                </svg>
+                <span>Recherche d’appareils Bluetooth…</span>
+              </div>
+            ) : (
+              `${devices.length} appareil${devices.length > 1 ? "s" : ""} trouvé${devices.length > 1 ? "s" : ""}. Choisis celui à connecter :`
+            )}
+          </DialogDescription>
+        </DialogHeader>
+
+        {!isScanning && devices.length > 0 && (
+          <div className="space-y-2">
+            {devices.map((device) => (
+              <Button
+                key={device.deviceId}
+                onClick={() => handleSelectDevice(device.deviceId)}
+                variant="outline"
+                className="w-full h-auto px-4 py-3 justify-start"
+              >
+                <div className="text-left">
+                  <div className="font-semibold">{device.deviceName}</div>
+                  <div className="text-xs text-muted-foreground mt-1">
+                    {device.deviceId}
+                  </div>
+                </div>
+              </Button>
+            ))}
+          </div>
+        )}
+
+        <DialogFooter>
+          <Button variant="outline" onClick={handleCancel}>
+            Annuler
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
